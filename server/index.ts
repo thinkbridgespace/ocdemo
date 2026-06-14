@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
-import authRoutes from './routes/auth'
-import taskRoutes from './routes/tasks'
+import authRoutes from './routes/auth.js'
+import taskRoutes from './routes/tasks.js'
 
 const app = express()
 

@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { query } from '../db'
-import { authMiddleware } from '../middleware/auth'
+import { query } from '../db.js'
+import { authMiddleware } from '../middleware/auth.js'
 
 const router = Router()
 router.use(authMiddleware)
