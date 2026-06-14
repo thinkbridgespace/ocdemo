@@ -26,7 +26,7 @@ router.get('/', async (_req, res) => {
 
     const overdue = await query(
       `SELECT COUNT(*)::int as count FROM tasks
-       WHERE user_id = $1 AND status != 'done' AND due_date != '' AND due_date < CURRENT_DATE`,
+       WHERE user_id = $1 AND status != 'done' AND due_date != '' AND due_date::date < CURRENT_DATE`,
       [DEFAULT_USER_ID]
     )
 
@@ -57,7 +57,7 @@ router.get('/summary', async (_req, res) => {
     const statusCounts = await query('SELECT status, COUNT(*)::int as count FROM tasks WHERE user_id = $1 GROUP BY status', [DEFAULT_USER_ID])
     const priorityCounts = await query('SELECT priority, COUNT(*)::int as count FROM tasks WHERE user_id = $1 GROUP BY priority', [DEFAULT_USER_ID])
     const overdue = await query(
-      `SELECT COUNT(*)::int as count FROM tasks WHERE user_id = $1 AND status != 'done' AND due_date != '' AND due_date < CURRENT_DATE`,
+       `SELECT COUNT(*)::int as count FROM tasks WHERE user_id = $1 AND status != 'done' AND due_date != '' AND due_date::date < CURRENT_DATE`,
       [DEFAULT_USER_ID]
     )
 
