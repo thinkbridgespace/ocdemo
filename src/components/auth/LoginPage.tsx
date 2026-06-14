@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 
-interface LoginPageProps {
-  onSwitch: () => void
-}
-
-export default function LoginPage({ onSwitch }: LoginPageProps) {
+export default function LoginPage() {
   const { login, loading, error, clearError } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -61,13 +57,6 @@ export default function LoginPage({ onSwitch }: LoginPageProps) {
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
-
-        <p className="text-sm text-gray-500 text-center">
-          Don't have an account?{' '}
-          <button type="button" onClick={onSwitch} className="text-blue-600 hover:underline">
-            Sign up
-          </button>
-        </p>
       </form>
     </div>
   )

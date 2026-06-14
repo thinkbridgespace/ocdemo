@@ -1,7 +1,7 @@
 import { createContext, useState, useCallback, useContext, type ReactNode } from 'react'
 import { api } from '../lib/api'
 
-interface User {
+export interface User {
   id: string
   username: string
 }
@@ -12,7 +12,6 @@ interface AuthContextValue {
   loading: boolean
   error: string | null
   login: (username: string, password: string) => Promise<void>
-  signup: (username: string, password: string) => Promise<void>
   logout: () => void
   clearError: () => void
 }
@@ -35,7 +34,7 @@ function getStoredAuth(): { token: string; user: User } | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const stored = getStoredAuth()
   const [user, setUser] = useState<User | null>(stored?.user ?? null)
-  const [token, setToken] = useState<string | null>(stored?.token ?? null)
+  const [token] = useState<string | null>(stored?.token ?? null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await api.auth.login(username, password)
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
-      setToken(data.token)
       setUser(data.user)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
@@ -55,33 +53,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signup = useCallback(async (username: string, password: string) => {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await api.auth.signup(username, password)
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      setToken(data.token)
-      setUser(data.user)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Signup failed')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   const logout = useCallback(() => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
-    setToken(null)
     setUser(null)
   }, [])
 
   const clearError = useCallback(() => setError(null), [])
 
   return (
-    <AuthContext value={{ user, token, loading, error, login, signup, logout, clearError }}>
+    <AuthContext value={{ user, token, loading, error, login, logout, clearError }}>
       {children}
     </AuthContext>
   )

@@ -2,9 +2,10 @@ import type { View } from '../../types/task'
 import { useTasks } from '../../hooks/useTasks'
 
 const views: { key: View; label: string; icon: string }[] = [
+  { key: 'kanban', label: 'Kanban', icon: '📊' },
   { key: 'list', label: 'List', icon: '📋' },
   { key: 'calendar', label: 'Calendar', icon: '📅' },
-  { key: 'kanban', label: 'Kanban', icon: '📊' },
+  { key: 'search', label: 'Search', icon: '🔍' },
 ]
 
 interface SidebarProps {

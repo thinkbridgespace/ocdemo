@@ -1,7 +1,6 @@
-import { createContext, useReducer, useEffect, useCallback, type ReactNode } from 'react'
+import { createContext, useReducer, useEffect, useCallback, useContext, type ReactNode } from 'react'
 import type { Task, Status } from '../types/task'
 import { api } from '../lib/api'
-import { useAuth } from './AuthContext'
 
 interface State {
   tasks: Task[]
@@ -62,15 +61,13 @@ function mapTaskKeys(task: Record<string, unknown>): Task {
 }
 
 export function TaskProvider({ children }: { children: ReactNode }) {
-  const { token } = useAuth()
   const [state, dispatch] = useReducer(reducer, { tasks: [], loaded: false, error: null })
 
   useEffect(() => {
-    if (!token) return
     api.tasks.list()
       .then(data => dispatch({ type: 'LOADED', tasks: (data.tasks as unknown as Record<string, unknown>[]).map(mapTaskKeys) }))
       .catch(err => dispatch({ type: 'ERROR', error: err.message }))
-  }, [token])
+  }, [])
 
   const addTask = useCallback(async (partial: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
     const data = await api.tasks.create({
@@ -107,4 +104,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   )
 }
 
-
+export function useTasks() {
+  const ctx = useContext(TaskContext)
+  if (!ctx) throw new Error('useTasks must be used within a TaskProvider')
+  return ctx
+}

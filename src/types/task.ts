@@ -1,4 +1,4 @@
-export type View = 'list' | 'calendar' | 'kanban'
+export type View = 'list' | 'calendar' | 'kanban' | 'search'
 
 export type Status = 'backlog' | 'in-progress' | 'done'
 

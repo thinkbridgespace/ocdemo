@@ -21,11 +21,6 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ username, password }),
       }),
-    signup: (username: string, password: string) =>
-      request<{ token: string; user: { id: string; username: string } }>('/auth/signup', {
-        method: 'POST',
-        body: JSON.stringify({ username, password }),
-      }),
   },
   tasks: {
     list: () => request<{ tasks: import('../types/task').Task[] }>('/tasks'),
@@ -41,5 +36,15 @@ export const api = {
       }),
     delete: (id: string) =>
       request<{ deleted: boolean }>(`/tasks/${id}`, { method: 'DELETE' }),
+  },
+  search: {
+    query: (q: string) =>
+      request<{ tasks: import('../types/task').Task[] }>(`/search?q=${encodeURIComponent(q)}`),
+  },
+  knowledge: {
+    list: () =>
+      request<{ tasks: import('../types/task').Task[]; summary: { total: number; byStatus: Record<string, number>; byPriority: Record<string, number>; overdue: number } }>('/knowledge'),
+    summary: () =>
+      request<{ total: number; byStatus: Record<string, number>; byPriority: Record<string, number>; overdue: number }>('/knowledge/summary'),
   },
 }

@@ -1,15 +1,15 @@
 import { Router } from 'express'
 import { query } from '../db.js'
-import { authMiddleware } from '../middleware/auth.js'
+
+const DEFAULT_USER_ID = process.env.DEFAULT_USER_ID || '4af5238a-2c41-4206-92bc-98af30963cc1'
 
 const router = Router()
-router.use(authMiddleware)
 
-router.get('/', async (req, res) => {
+router.get('/', async (_req, res) => {
   try {
     const result = await query(
       'SELECT id, title, description, status, priority, due_date, created_at, updated_at FROM tasks WHERE user_id = $1 ORDER BY created_at DESC',
-      [req.user!.userId]
+      [DEFAULT_USER_ID]
     )
     res.json({ tasks: result.rows })
   } catch (err) {
@@ -29,7 +29,7 @@ router.post('/', async (req, res) => {
       `INSERT INTO tasks (user_id, title, description, status, priority, due_date)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, title, description, status, priority, due_date, created_at, updated_at`,
-      [req.user!.userId, title, description || '', status || 'backlog', priority || 'medium', due_date || '']
+      [DEFAULT_USER_ID, title, description || '', status || 'backlog', priority || 'medium', due_date || '']
     )
     res.status(201).json({ task: result.rows[0] })
   } catch (err) {
@@ -47,7 +47,7 @@ router.put('/:id', async (req, res) => {
        due_date = COALESCE($5, due_date), updated_at = now()
        WHERE id = $6 AND user_id = $7
        RETURNING id, title, description, status, priority, due_date, created_at, updated_at`,
-      [title, description, status, priority, due_date, req.params.id, req.user!.userId]
+      [title, description, status, priority, due_date, req.params.id, DEFAULT_USER_ID]
     )
     if (result.rows.length === 0) {
       res.status(404).json({ error: 'Task not found' })
@@ -64,7 +64,7 @@ router.delete('/:id', async (req, res) => {
   try {
     const result = await query(
       'DELETE FROM tasks WHERE id = $1 AND user_id = $2 RETURNING id',
-      [req.params.id, req.user!.userId]
+      [req.params.id, DEFAULT_USER_ID]
     )
     if (result.rows.length === 0) {
       res.status(404).json({ error: 'Task not found' })
