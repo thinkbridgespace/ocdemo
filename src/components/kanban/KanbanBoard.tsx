@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import confetti from 'canvas-confetti'
 import {
   DndContext,
   DragOverlay,
@@ -35,6 +36,12 @@ export default function KanbanBoard() {
   const getTasksByStatus = (status: Status) =>
     tasks.filter(t => t.status === status)
 
+  function fireConfettiIfDone(targetStatus: Status, currentStatus: Status) {
+    if (targetStatus === 'done' && currentStatus !== 'done') {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } })
+    }
+  }
+
   const handleDragStart = (event: DragStartEvent) => {
     const task = tasks.find(t => t.id === event.active.id)
     if (task) setActiveTask(task)
@@ -53,6 +60,7 @@ export default function KanbanBoard() {
 
     const overTask = tasks.find(t => t.id === overId)
     if (overTask && task.status !== overTask.status) {
+      fireConfettiIfDone(overTask.status, task.status)
       moveTask(taskId, overTask.status)
     }
   }
@@ -71,8 +79,10 @@ export default function KanbanBoard() {
     const overColumn = columns.find(c => c.id === overId)
 
     if (overTask && activeTaskItem.status !== overTask.status) {
+      fireConfettiIfDone(overTask.status, activeTaskItem.status)
       moveTask(activeId, overTask.status)
     } else if (overColumn && activeTaskItem.status !== overColumn.id) {
+      fireConfettiIfDone(overColumn.id as Status, activeTaskItem.status)
       moveTask(activeId, overColumn.id as Status)
     }
   }

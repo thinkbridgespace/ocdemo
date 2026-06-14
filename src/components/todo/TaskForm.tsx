@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import confetti from 'canvas-confetti'
 import type { Task, Priority, Status } from '../../types/task'
 
 interface TaskFormProps {
@@ -17,6 +18,9 @@ export default function TaskForm({ task, onSubmit, onClose }: TaskFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
+    if (status === 'done' && task?.status !== 'done') {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } })
+    }
     onSubmit({ title: title.trim(), description: description.trim(), priority, dueDate, status })
   }
 

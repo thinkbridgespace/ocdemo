@@ -8,7 +8,7 @@ import CalendarView from '../calendar/CalendarView'
 import KanbanBoard from '../kanban/KanbanBoard'
 
 export default function AppShell() {
-  const [view, setView] = useState<View>('list')
+  const [view, setView] = useState<View>('kanban')
   const { user, logout } = useAuth()
 
   return (
