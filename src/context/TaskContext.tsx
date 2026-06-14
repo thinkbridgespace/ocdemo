@@ -1,6 +1,7 @@
 import { createContext, useReducer, useEffect, useCallback, type ReactNode } from 'react'
 import type { Task, Status } from '../types/task'
-import * as repo from '../db'
+import { api } from '../lib/api'
+import { useAuth } from './AuthContext'
 
 interface State {
   tasks: Task[]
@@ -47,42 +48,57 @@ interface TaskContextValue {
 
 export const TaskContext = createContext<TaskContextValue | null>(null)
 
-function generateId(): string {
-  return crypto.randomUUID()
+function mapTaskKeys(task: Record<string, unknown>): Task {
+  return {
+    id: task.id as string,
+    title: task.title as string,
+    description: (task.description as string) || '',
+    status: task.status as Status,
+    priority: (task.priority as Task['priority']) || 'medium',
+    dueDate: (task.due_date as string) || '',
+    createdAt: task.created_at as string,
+    updatedAt: task.updated_at as string,
+  }
 }
 
 export function TaskProvider({ children }: { children: ReactNode }) {
+  const { token } = useAuth()
   const [state, dispatch] = useReducer(reducer, { tasks: [], loaded: false, error: null })
 
   useEffect(() => {
-    repo.getAllTasks()
-      .then(tasks => dispatch({ type: 'LOADED', tasks }))
+    if (!token) return
+    api.tasks.list()
+      .then(data => dispatch({ type: 'LOADED', tasks: (data.tasks as unknown as Record<string, unknown>[]).map(mapTaskKeys) }))
       .catch(err => dispatch({ type: 'ERROR', error: err.message }))
-  }, [])
+  }, [token])
 
   const addTask = useCallback(async (partial: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const now = new Date().toISOString()
-    const task: Task = { ...partial, id: generateId(), createdAt: now, updatedAt: now }
-    await repo.addTask(task)
-    dispatch({ type: 'ADDED', task })
+    const data = await api.tasks.create({
+      title: partial.title,
+      description: partial.description,
+      status: partial.status,
+      priority: partial.priority,
+      due_date: partial.dueDate,
+    })
+    dispatch({ type: 'ADDED', task: mapTaskKeys(data.task as unknown as Record<string, unknown>) })
   }, [])
 
   const updateTask = useCallback(async (task: Task) => {
-    const updated = { ...task, updatedAt: new Date().toISOString() }
-    await repo.updateTask(updated)
-    dispatch({ type: 'UPDATED', task: updated })
+    const data = await api.tasks.update(task.id, task as unknown as Record<string, unknown>)
+    dispatch({ type: 'UPDATED', task: mapTaskKeys(data.task as unknown as Record<string, unknown>) })
   }, [])
 
   const deleteTask = useCallback(async (id: string) => {
-    await repo.deleteTask(id)
+    await api.tasks.delete(id)
     dispatch({ type: 'DELETED', id })
   }, [])
 
   const moveTask = useCallback(async (id: string, status: Status) => {
     const task = state.tasks.find(t => t.id === id)
     if (!task) return
-    await updateTask({ ...task, status })
-  }, [state.tasks, updateTask])
+    const data = await api.tasks.update(id, { ...task, status } as unknown as Record<string, unknown>)
+    dispatch({ type: 'UPDATED', task: mapTaskKeys(data.task as unknown as Record<string, unknown>) })
+  }, [state.tasks])
 
   return (
     <TaskContext value={{ tasks: state.tasks, loaded: state.loaded, error: state.error, addTask, updateTask, deleteTask, moveTask }}>
@@ -90,3 +106,5 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     </TaskContext>
   )
 }
+
+
